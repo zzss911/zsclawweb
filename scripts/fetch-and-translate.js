@@ -82,13 +82,15 @@ async function githubFetch(path) {
   return res.json();
 }
 
-async function withRetry(fn, retries = 3, delayMs = 60000) {
+async function withRetry(fn, retries = 3, delayMs = 10000) {
   for (let i = 0; i < retries; i++) {
     try { return await fn(); }
     catch (e) {
-      if (e.message === 'RATE_LIMIT' && i < retries - 1) {
-        console.log(`  Rate limited. Waiting ${delayMs/1000}s...`);
-        await new Promise(r => setTimeout(r, delayMs));
+      const isRetryable = e.message === 'RATE_LIMIT' || e.code === 'ECONNRESET' || e.code === 'ETIMEDOUT' || e.code === 'ENOTFOUND';
+      if (isRetryable && i < retries - 1) {
+        const wait = e.message === 'RATE_LIMIT' ? 60000 : delayMs;
+        console.log(`  Network error (${e.code || e.message}). Waiting ${wait/1000}s...`);
+        await new Promise(r => setTimeout(r, wait));
       } else throw e;
     }
   }
@@ -143,30 +145,55 @@ function parseMarkdown(content, filename) {
   return { name: name || filenameFallback, summary, skills, usage };
 }
 
-async function translate(fields) {
-  const prompt = `Translate the following JSON fields from English to Chinese.
-Rules:
-- Translate only the text values for: name, summary, usage, detail_md
-- In detail_md: preserve code blocks, URLs, and markdown syntax exactly as-is; only translate prose
-- Return ONLY valid JSON with the same structure, no extra text
+async function translateShortFields(fields) {
+  // Translate only name/summary/usage as JSON (short, safe fields)
+  const prompt = `Translate these fields from English to Chinese. Return ONLY valid JSON, no markdown, no extra text.
 
-${JSON.stringify(fields, null, 2)}`;
+{"name":"${fields.name.replace(/"/g,'\\"')}","summary":"${fields.summary.replace(/"/g,'\\"')}","usage":"${fields.usage.replace(/\n/g,'\\n').replace(/"/g,'\\"')}"}`;
 
   for (let attempt = 1; attempt <= 2; attempt++) {
     try {
       const msg = await anthropic.messages.create({
         model: 'claude-sonnet-4-6',
-        max_tokens: 4096,
+        max_tokens: 1024,
         messages: [{ role: 'user', content: prompt }],
       });
       const raw = msg.content[0].text.trim().replace(/^```(?:json)?\n?/, '').replace(/\n?```$/, '');
       return JSON.parse(raw);
     } catch (e) {
       if (attempt === 2) {
-        console.warn(`  ⚠ Translation failed after 2 attempts. Using English as fallback.`);
-        return { name: fields.name, summary: fields.summary, usage: fields.usage, detail_md: fields.detail_md };
+        console.warn(`  ⚠ Short-field translation failed. Using English.`);
+        return { name: fields.name, summary: fields.summary, usage: fields.usage };
       }
-      console.warn(`  Translation attempt ${attempt} failed: ${e.message}. Retrying...`);
+      console.warn(`  Short-field translation attempt ${attempt} failed: ${e.message}. Retrying...`);
+    }
+  }
+}
+
+async function translateMarkdown(mdContent) {
+  // Translate full markdown as plain text (no JSON wrapping)
+  const prompt = `Translate the following markdown document from English to Chinese.
+Rules:
+- Preserve all markdown syntax, code blocks, URLs, and formatting exactly as-is
+- Only translate prose text
+- Return ONLY the translated markdown, no extra commentary
+
+${mdContent}`;
+
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    try {
+      const msg = await anthropic.messages.create({
+        model: 'claude-sonnet-4-6',
+        max_tokens: 8096,
+        messages: [{ role: 'user', content: prompt }],
+      });
+      return msg.content[0].text.trim();
+    } catch (e) {
+      if (attempt === 2) {
+        console.warn(`  ⚠ Markdown translation failed. Using English.`);
+        return mdContent;
+      }
+      console.warn(`  Markdown translation attempt ${attempt} failed: ${e.message}. Retrying...`);
     }
   }
 }
@@ -203,17 +230,18 @@ async function main() {
     const category = inferCategory(file.path);
     const slug = toSlug(filename);
 
-    const enFields = { name, summary, usage, detail_md: rawContent };
-    const zhFields = await translate(enFields);
+    const enFields = { name, summary, usage };
+    const zhFields = await translateShortFields(enFields);
+    const zhDetailMd = await translateMarkdown(rawContent);
 
     cases.push({
       slug,
       category,
-      name:      { zh: zhFields.name,      en: name },
-      summary:   { zh: zhFields.summary,   en: summary },
+      name:      { zh: zhFields.name,    en: name },
+      summary:   { zh: zhFields.summary, en: summary },
       skills,
-      usage:     { zh: zhFields.usage,     en: usage },
-      detail_md: { zh: zhFields.detail_md, en: rawContent },
+      usage:     { zh: zhFields.usage,   en: usage },
+      detail_md: { zh: zhDetailMd,       en: rawContent },
       github_url: `https://github.com/${REPO}/blob/HEAD/${file.path}`,
     });
     console.log(`  ✓ ${name} (${category})`);
