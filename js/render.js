@@ -1,6 +1,14 @@
 // js/render.js
 import { t, lang, getLangLabel } from './i18n.js';
 
+function esc(str) {
+  return String(str ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function safeUrl(url) {
+  return (typeof url === 'string' && /^https?:\/\//i.test(url)) ? url : '#';
+}
+
 export function renderNav(onLangToggle) {
   return `
     <nav class="nav">
@@ -76,19 +84,19 @@ export function renderDetail(caseObj) {
   }
   const otherLang = lang === 'zh' ? 'en' : 'zh';
   const mdContent = t(caseObj.detail_md);
-  const htmlContent = window.marked ? marked.parse(mdContent) : `<pre>${mdContent}</pre>`;
-  const skills = (caseObj.skills || []).map(s => `<span class="skill-tag">${s}</span>`).join('');
+  const htmlContent = window.marked ? window.marked.parse(mdContent) : `<pre>${esc(mdContent)}</pre>`;
+  const skills = (caseObj.skills || []).map(s => `<span class="skill-tag">${esc(s)}</span>`).join('');
 
   return `
     <div class="detail">
       <span class="detail-back" id="back-btn">‹ ${lang === 'zh' ? '返回列表' : 'Back'}</span>
-      <div class="detail-category">${caseObj.category}</div>
-      <h1 class="detail-title">${t(caseObj.name)}</h1>
-      <p class="detail-title-en">${caseObj.name?.[otherLang] ?? ''}</p>
+      <div class="detail-category">${esc(caseObj.category)}</div>
+      <h1 class="detail-title">${esc(t(caseObj.name))}</h1>
+      <p class="detail-title-en">${esc(caseObj.name?.[otherLang] ?? '')}</p>
       <div class="detail-skills">${skills}</div>
       <div class="detail-content">${htmlContent}</div>
       <p class="detail-github">
-        <a href="${caseObj.github_url}" target="_blank">
+        <a href="${safeUrl(caseObj.github_url)}" target="_blank" rel="noopener">
           ${lang === 'zh' ? '在 GitHub 查看原文 ↗' : 'View on GitHub ↗'}
         </a>
       </p>
