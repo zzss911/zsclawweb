@@ -51,21 +51,21 @@ export function renderCards(cases, activeCategory) {
   }
 
   const cards = filtered.map(c => `
-    <div class="card" id="card-${c.slug}" data-slug="${c.slug}">
-      <div class="card-category">${c.category}</div>
-      <div class="card-title">${t(c.name)}</div>
-      <div class="card-summary">${t(c.summary)}</div>
+    <div class="card" id="card-${esc(c.slug)}" data-slug="${esc(c.slug)}">
+      <div class="card-category">${esc(c.category)}</div>
+      <div class="card-title">${esc(t(c.name))}</div>
+      <div class="card-summary">${esc(t(c.summary))}</div>
       <div class="card-expand">
-        <div class="card-expand-usage">${t(c.usage)}</div>
+        <div class="card-expand-usage">${esc(t(c.usage))}</div>
         <div class="card-skills">
-          ${(c.skills || []).map(s => `<span class="skill-tag">${s}</span>`).join('')}
+          ${(c.skills || []).map(s => `<span class="skill-tag">${esc(s)}</span>`).join('')}
         </div>
       </div>
       <div class="card-actions">
-        <button class="card-btn" data-action="toggle" data-slug="${c.slug}">
+        <button class="card-btn" data-action="toggle" data-slug="${esc(c.slug)}">
           ▼ ${lang === 'zh' ? '快速预览' : 'Quick Preview'}
         </button>
-        <a class="card-btn" href="#/case/${c.slug}">
+        <a class="card-btn" href="#/case/${esc(c.slug)}">
           → ${lang === 'zh' ? '详情' : 'Detail'}
         </a>
       </div>
