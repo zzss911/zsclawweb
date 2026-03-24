@@ -1,12 +1,13 @@
 // js/app.js
-import { renderNav, renderList, renderDetail } from './render.js';
+import { renderNav, renderList, renderDetail, renderFooter } from './render.js';
 import { lang, toggleLang } from './i18n.js';
 
 let data = null;
 let activeCategory = 'all';
 
 async function loadData() {
-  const res = await fetch('data/cases.json');  // always cases.json; sample data copied here in Task 1
+  const res = await fetch('data/cases.json');
+  if (!res.ok) throw new Error(`Failed to load cases.json: ${res.status}`);
   data = await res.json();
 }
 
@@ -26,7 +27,7 @@ function router() {
 
 function renderListPage() {
   const app = getApp();
-  app.innerHTML = renderNav() + renderList(data, activeCategory);
+  app.innerHTML = renderNav() + renderList(data, activeCategory) + renderFooter();
   bindListEvents();
 }
 
@@ -67,7 +68,7 @@ function bindListEvents() {
 function renderDetailPage(slug) {
   const caseObj = data.cases.find(c => c.slug === slug);
   const app = getApp();
-  app.innerHTML = renderNav() + renderDetail(caseObj);
+  app.innerHTML = renderNav() + renderDetail(caseObj) + renderFooter();
 
   document.getElementById('lang-btn')?.addEventListener('click', () => {
     toggleLang();
@@ -79,9 +80,16 @@ function renderDetailPage(slug) {
 }
 
 async function init() {
-  await loadData();
-  router();
-  window.addEventListener('hashchange', router);
+  try {
+    await loadData();
+    router();
+    window.addEventListener('hashchange', router);
+  } catch (e) {
+    getApp().innerHTML = `<div class="empty-state" style="padding:80px 24px;">
+      <p>加载失败 / Failed to load data</p>
+      <p style="margin-top:8px;font-size:12px;color:#999;">${e.message}</p>
+    </div>`;
+  }
 }
 
 init();

@@ -102,3 +102,10 @@ export function renderDetail(caseObj) {
       </p>
     </div>`;
 }
+
+export function renderFooter() {
+  return `
+    <footer style="text-align:center;padding:32px 24px;font-size:12px;color:var(--muted);border-top:1px solid var(--border);margin-top:40px;">
+      数据来源：<a href="https://github.com/hesamsheikh/awesome-openclaw-usecases" target="_blank" rel="noopener">awesome-openclaw-usecases</a>
+    </footer>`;
+}
