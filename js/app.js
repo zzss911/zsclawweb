@@ -15,7 +15,6 @@ function getApp() { return document.getElementById('app'); }
 function router() {
   if (!data) return;
   const hash = window.location.hash || '#/';
-  const app = getApp();
 
   if (hash.startsWith('#/case/')) {
     const slug = hash.slice(7);
