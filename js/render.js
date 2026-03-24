@@ -22,8 +22,7 @@ export function renderHero() {
     </section>`;
 }
 
-export function renderTabs(categories, activeCategory, onSelect) {
-  const allLabel = lang === 'zh' ? '全部' : 'All';
+export function renderTabs(categories, activeCategory) {
   const tabs = [{ id: 'all', zh: '全部', en: 'All' }, ...categories]
     .map(cat => {
       const id = cat.id ?? 'all';
