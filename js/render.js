@@ -1,0 +1,72 @@
+// js/render.js
+import { t, lang, getLangLabel } from './i18n.js';
+
+export function renderNav(onLangToggle) {
+  return `
+    <nav class="nav">
+      <span class="nav-logo">Zs · ${lang === 'zh' ? '龙虾应用案例' : 'OpenClaw Use Cases'}</span>
+      <div class="nav-right">
+        <a class="nav-github" href="https://github.com/hesamsheikh/awesome-openclaw-usecases" target="_blank">GitHub</a>
+        <button class="lang-btn" id="lang-btn">${getLangLabel()}</button>
+      </div>
+    </nav>`;
+}
+
+export function renderHero() {
+  return `
+    <section class="hero">
+      <div class="hero-eyebrow">ZS · OPENCLAW USE CASES</div>
+      <h1 class="hero-title">${lang === 'zh' ? '龙虾应用案例' : 'OpenClaw Use Cases'}</h1>
+      <p class="hero-sub">${lang === 'zh' ? '真实场景 · 6 大分类 · 持续更新' : 'Real scenarios · 6 categories · Continuously updated'}</p>
+      <a class="hero-cta" href="#cases">${lang === 'zh' ? '浏览全部案例' : 'Browse All Cases'}</a>
+    </section>`;
+}
+
+export function renderTabs(categories, activeCategory, onSelect) {
+  const allLabel = lang === 'zh' ? '全部' : 'All';
+  const tabs = [{ id: 'all', zh: '全部', en: 'All' }, ...categories]
+    .map(cat => {
+      const id = cat.id ?? 'all';
+      const label = t(cat);
+      const active = (activeCategory === id) ? 'active' : '';
+      return `<button class="tab ${active}" data-cat="${id}">${label}</button>`;
+    }).join('');
+  return `<div class="tabs" id="tabs">${tabs}</div>`;
+}
+
+export function renderCards(cases, activeCategory) {
+  const filtered = activeCategory === 'all'
+    ? cases
+    : cases.filter(c => c.category === activeCategory);
+
+  if (!filtered.length) {
+    return `<div class="empty-state">${lang === 'zh' ? '暂无案例' : 'No cases found'}</div>`;
+  }
+
+  const cards = filtered.map(c => `
+    <div class="card" id="card-${c.slug}" data-slug="${c.slug}">
+      <div class="card-category">${c.category}</div>
+      <div class="card-title">${t(c.name)}</div>
+      <div class="card-summary">${t(c.summary)}</div>
+      <div class="card-expand">
+        <div class="card-expand-usage">${t(c.usage)}</div>
+        <div class="card-skills">
+          ${(c.skills || []).map(s => `<span class="skill-tag">${s}</span>`).join('')}
+        </div>
+      </div>
+      <div class="card-actions">
+        <button class="card-btn" data-action="toggle" data-slug="${c.slug}">
+          ▼ ${lang === 'zh' ? '快速预览' : 'Quick Preview'}
+        </button>
+        <a class="card-btn" href="#/case/${c.slug}">
+          → ${lang === 'zh' ? '详情' : 'Detail'}
+        </a>
+      </div>
+    </div>`).join('');
+
+  return `<section class="cards-section" id="cases"><div class="cards-grid">${cards}</div></section>`;
+}
+
+export function renderList(data, activeCategory) {
+  return renderHero() + renderTabs(data.categories, activeCategory) + renderCards(data.cases, activeCategory);
+}
