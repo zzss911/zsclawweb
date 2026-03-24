@@ -60,13 +60,26 @@ async function withRetry(fn, retries = 3, delayMs = 60000) {
 
 function parseMarkdown(content, filename) {
   const lines = content.split('\n');
-  let name = '';  // Try heading first; fall back to filename if no h1 found
   const filenameFallback = filename.replace(/\.md$/i, '').replace(/-/g, ' ');
+
+  // a. Try YAML Frontmatter first
+  if (content.trimStart().startsWith('---')) {
+    const end = content.indexOf('\n---', 3);
+    if (end !== -1) {
+      const fm = content.slice(content.indexOf('\n') + 1, end);
+      const get = (key) => { const m = fm.match(new RegExp(`^${key}:\\s*(.+)`, 'm')); return m ? m[1].trim().replace(/^["']|["']$/g, '') : ''; };
+      const getList = (key) => { const idx = fm.search(new RegExp(`^${key}:`, 'm')); if (idx === -1) return []; const block = fm.slice(idx).split('\n').slice(1); const items = []; for (const l of block) { const m = l.match(/^\s+[-*]\s+(.+)/); if (m) items.push(m[1].trim()); else if (l.trim() && !l.startsWith(' ')) break; } return items; };
+      const name = get('name') || get('title');
+      if (name) return { name, summary: get('summary') || get('description'), skills: getList('skills'), usage: get('usage') };
+    }
+  }
+
+  // b. Heading-based parsing
+  let name = '';
   let summary = '';
   let skills = [];
   let usage = '';
 
-  // Try heading-based parsing
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i].trim();
     if (!name && line.startsWith('# ')) name = line.slice(2);

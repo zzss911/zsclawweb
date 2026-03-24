@@ -20,8 +20,10 @@ function router() {
   if (hash.startsWith('#/case/')) {
     const slug = hash.slice(7);
     renderDetailPage(slug);
-  } else {
+  } else if (hash === '#/' || hash === '#' || hash === '') {
     renderListPage();
+  } else {
+    window.location.hash = '#/';
   }
 }
 
