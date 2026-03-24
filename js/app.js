@@ -65,6 +65,11 @@ function bindListEvents() {
   });
 }
 
+// Placeholder — replaced in Task 6
+function renderDetailPage(slug) {
+  getApp().innerHTML = renderNav() + `<div class="detail"><p class="empty-state">Loading...</p></div>`;
+}
+
 async function init() {
   await loadData();
   router();
