@@ -14,22 +14,58 @@ if (!ANTHROPIC_API_KEY) {
 
 const anthropic = new Anthropic({ apiKey: ANTHROPIC_API_KEY });
 
-const CATEGORY_MAP = {
-  social: ['social', 'social-media'],
-  creative: ['creative', 'building'],
-  devops: ['devops', 'infrastructure'],
-  productivity: ['productivity'],
-  research: ['research', 'learning'],
-  finance: ['finance', 'trading'],
+// Slug → category mapping extracted from README
+const SLUG_CATEGORY_MAP = {
+  'daily-reddit-digest':             'social',
+  'daily-youtube-digest':            'social',
+  'x-account-analysis':              'social',
+  'multi-source-tech-news-digest':   'social',
+  'x-twitter-automation':            'social',
+  'overnight-mini-app-builder':      'creative',
+  'youtube-content-pipeline':        'creative',
+  'content-factory':                 'creative',
+  'autonomous-game-dev-pipeline':    'creative',
+  'podcast-production-pipeline':     'creative',
+  'n8n-workflow-orchestration':      'devops',
+  'self-healing-home-server':        'devops',
+  'autonomous-project-management':   'productivity',
+  'multi-channel-customer-service':  'productivity',
+  'phone-based-personal-assistant':  'productivity',
+  'inbox-declutter':                 'productivity',
+  'personal-crm':                    'productivity',
+  'health-symptom-tracker':          'productivity',
+  'multi-channel-assistant':         'productivity',
+  'project-state-management':        'productivity',
+  'dynamic-dashboard':               'productivity',
+  'todoist-task-manager':            'productivity',
+  'family-calendar-household-assistant': 'productivity',
+  'multi-agent-team':                'productivity',
+  'aionui-cowork-desktop':           'productivity',
+  'custom-morning-brief':            'productivity',
+  'meeting-notes-action-items':      'productivity',
+  'habit-tracker-accountability-coach': 'productivity',
+  'second-brain':                    'productivity',
+  'event-guest-confirmation':        'productivity',
+  'phone-call-notifications':        'productivity',
+  'local-crm-framework':             'productivity',
+  'earnings-tracker':                'research',
+  'knowledge-base-rag':              'research',
+  'market-research-product-factory': 'research',
+  'pre-build-idea-validator':        'research',
+  'semantic-memory-search':          'research',
+  'arxiv-paper-reader':              'research',
+  'latex-paper-writing':             'research',
+  'polymarket-autopilot':            'finance',
 };
 
 function inferCategory(filePath) {
-  const folder = filePath.split('/')[0].toLowerCase();
-  for (const [id, aliases] of Object.entries(CATEGORY_MAP)) {
-    if (aliases.includes(folder)) return id;
+  const slug = filePath.split('/').pop().replace(/\.md$/i, '');
+  const cat = SLUG_CATEGORY_MAP[slug];
+  if (!cat) {
+    console.warn(`  ⚠ Cannot infer category for: ${filePath} → defaulting to 'other'`);
+    return 'other';
   }
-  console.warn(`  ⚠ Cannot infer category for: ${filePath} → defaulting to 'other'`);
-  return 'other';
+  return cat;
 }
 
 function toSlug(filename) {
