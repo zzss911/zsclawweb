@@ -69,3 +69,28 @@ export function renderCards(cases, activeCategory) {
 export function renderList(data, activeCategory) {
   return renderHero() + renderTabs(data.categories, activeCategory) + renderCards(data.cases, activeCategory);
 }
+
+export function renderDetail(caseObj) {
+  if (!caseObj) {
+    return `<div class="detail"><p class="empty-state">${lang === 'zh' ? '案例不存在' : 'Case not found'}</p></div>`;
+  }
+  const otherLang = lang === 'zh' ? 'en' : 'zh';
+  const mdContent = t(caseObj.detail_md);
+  const htmlContent = window.marked ? marked.parse(mdContent) : `<pre>${mdContent}</pre>`;
+  const skills = (caseObj.skills || []).map(s => `<span class="skill-tag">${s}</span>`).join('');
+
+  return `
+    <div class="detail">
+      <span class="detail-back" id="back-btn">‹ ${lang === 'zh' ? '返回列表' : 'Back'}</span>
+      <div class="detail-category">${caseObj.category}</div>
+      <h1 class="detail-title">${t(caseObj.name)}</h1>
+      <p class="detail-title-en">${caseObj.name?.[otherLang] ?? ''}</p>
+      <div class="detail-skills">${skills}</div>
+      <div class="detail-content">${htmlContent}</div>
+      <p class="detail-github">
+        <a href="${caseObj.github_url}" target="_blank">
+          ${lang === 'zh' ? '在 GitHub 查看原文 ↗' : 'View on GitHub ↗'}
+        </a>
+      </p>
+    </div>`;
+}

@@ -1,5 +1,5 @@
 // js/app.js
-import { renderNav, renderList } from './render.js';
+import { renderNav, renderList, renderDetail } from './render.js';
 import { lang, toggleLang } from './i18n.js';
 
 let data = null;
@@ -64,9 +64,18 @@ function bindListEvents() {
   });
 }
 
-// Placeholder — replaced in Task 6
 function renderDetailPage(slug) {
-  getApp().innerHTML = renderNav() + `<div class="detail"><p class="empty-state">Loading...</p></div>`;
+  const caseObj = data.cases.find(c => c.slug === slug);
+  const app = getApp();
+  app.innerHTML = renderNav() + renderDetail(caseObj);
+
+  document.getElementById('lang-btn')?.addEventListener('click', () => {
+    toggleLang();
+    router();
+  });
+  document.getElementById('back-btn')?.addEventListener('click', () => {
+    window.location.hash = '#/';
+  });
 }
 
 async function init() {
