@@ -1,0 +1,74 @@
+// js/app.js
+import { renderNav, renderList } from './render.js';
+import { lang, toggleLang } from './i18n.js';
+
+let data = null;
+let activeCategory = 'all';
+
+async function loadData() {
+  const res = await fetch('data/cases.json');  // always cases.json; sample data copied here in Task 1
+  data = await res.json();
+}
+
+function getApp() { return document.getElementById('app'); }
+
+function router() {
+  if (!data) return;
+  const hash = window.location.hash || '#/';
+  const app = getApp();
+
+  if (hash.startsWith('#/case/')) {
+    const slug = hash.slice(7);
+    renderDetailPage(slug);
+  } else {
+    renderListPage();
+  }
+}
+
+function renderListPage() {
+  const app = getApp();
+  app.innerHTML = renderNav() + renderList(data, activeCategory);
+  bindListEvents();
+}
+
+function bindListEvents() {
+  // Language toggle
+  document.getElementById('lang-btn')?.addEventListener('click', () => {
+    toggleLang();
+    router();
+  });
+
+  // Tab clicks
+  document.getElementById('tabs')?.addEventListener('click', e => {
+    const btn = e.target.closest('.tab');
+    if (!btn) return;
+    activeCategory = btn.dataset.cat;
+    router();
+  });
+
+  // Card toggle + detail navigation
+  document.getElementById('cases')?.addEventListener('click', e => {
+    const btn = e.target.closest('[data-action="toggle"]');
+    if (!btn) return;
+    const slug = btn.dataset.slug;
+    const card = document.getElementById(`card-${slug}`);
+    const isExpanded = card.classList.toggle('expanded');
+    btn.textContent = isExpanded
+      ? `▲ ${lang === 'zh' ? '收起' : 'Collapse'}`
+      : `▼ ${lang === 'zh' ? '快速预览' : 'Quick Preview'}`;
+  });
+
+  // CTA smooth scroll
+  document.querySelector('.hero-cta')?.addEventListener('click', e => {
+    const target = document.getElementById('cases');
+    if (target) { e.preventDefault(); target.scrollIntoView({ behavior: 'smooth' }); }
+  });
+}
+
+async function init() {
+  await loadData();
+  router();
+  window.addEventListener('hashchange', router);
+}
+
+init();
