@@ -1,0 +1,43 @@
+{
+  "meta": { "total": 3, "updated": "2026-03-24", "source": "https://github.com/hesamsheikh/awesome-openclaw-usecases" },
+  "categories": [
+    { "id": "social",      "zh": "社交媒体",         "en": "Social Media" },
+    { "id": "creative",    "zh": "创意与构建",        "en": "Creative & Building" },
+    { "id": "devops",      "zh": "基础设施与 DevOps", "en": "Infrastructure & DevOps" },
+    { "id": "productivity","zh": "生产力工具",        "en": "Productivity" },
+    { "id": "research",    "zh": "研究与学习",        "en": "Research & Learning" },
+    { "id": "finance",     "zh": "金融与交易",        "en": "Finance & Trading" }
+  ],
+  "cases": [
+    {
+      "slug": "ai-tweet-generator",
+      "category": "social",
+      "name":      { "zh": "AI 推文生成器", "en": "AI Tweet Generator" },
+      "summary":   { "zh": "根据话题自动生成高互动推文，支持批量发布。", "en": "Auto-generate high-engagement tweets by topic with batch publishing." },
+      "skills":    ["Python", "Twitter API v2"],
+      "usage":     { "zh": "配置 Twitter API 密钥后，运行脚本并输入话题，即可生成推文草稿。", "en": "Configure Twitter API keys, run the script, input a topic to generate tweet drafts." },
+      "detail_md": { "zh": "## AI 推文生成器\n\n根据给定话题和语气风格，自动批量生成高互动推文内容。\n\n### 所需技能\n- Python 基础\n- Twitter API v2 访问权限\n\n### 使用方法\n1. 配置 API 密钥\n2. 运行主脚本并输入话题\n3. 选择生成数量", "en": "## AI Tweet Generator\n\nAuto-generate high-engagement tweets by topic and tone.\n\n### Skills Required\n- Python basics\n- Twitter API v2 access\n\n### Usage\n1. Configure API keys\n2. Run script with topic\n3. Select count" },
+      "github_url": "https://github.com/hesamsheikh/awesome-openclaw-usecases"
+    },
+    {
+      "slug": "code-visualizer",
+      "category": "creative",
+      "name":      { "zh": "代码可视化工具", "en": "Code Visualizer" },
+      "summary":   { "zh": "将代码结构自动生成交互式 Mermaid 图表。", "en": "Auto-generate interactive Mermaid diagrams from code structure." },
+      "skills":    ["Python", "Mermaid.js"],
+      "usage":     { "zh": "指向代码仓库目录，运行后在浏览器中查看生成的架构图。", "en": "Point to repo directory, run script, view generated architecture diagram in browser." },
+      "detail_md": { "zh": "## 代码可视化工具\n\n将代码结构生成交互式图表。\n\n### 所需技能\n- Python\n- Mermaid.js 基础", "en": "## Code Visualizer\n\nGenerate interactive diagrams from code.\n\n### Skills\n- Python\n- Mermaid.js basics" },
+      "github_url": "https://github.com/hesamsheikh/awesome-openclaw-usecases"
+    },
+    {
+      "slug": "k8s-health-monitor",
+      "category": "devops",
+      "name":      { "zh": "K8s 健康监控助手", "en": "K8s Health Monitor" },
+      "summary":   { "zh": "自动扫描 Kubernetes 集群异常并生成修复建议报告。", "en": "Auto-scan Kubernetes cluster anomalies and generate fix recommendations." },
+      "skills":    ["kubectl", "Python", "Kubernetes"],
+      "usage":     { "zh": "配置 kubeconfig 后运行，生成 HTML 格式的健康报告。", "en": "Configure kubeconfig, run script, get HTML health report." },
+      "detail_md": { "zh": "## K8s 健康监控助手\n\n扫描集群并生成报告。\n\n### 所需技能\n- kubectl\n- Python\n- Kubernetes 基础", "en": "## K8s Health Monitor\n\nScan cluster and generate reports.\n\n### Skills\n- kubectl\n- Python\n- Kubernetes basics" },
+      "github_url": "https://github.com/hesamsheikh/awesome-openclaw-usecases"
+    }
+  ]
+}
