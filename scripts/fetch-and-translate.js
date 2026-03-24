@@ -60,7 +60,8 @@ async function withRetry(fn, retries = 3, delayMs = 60000) {
 
 function parseMarkdown(content, filename) {
   const lines = content.split('\n');
-  let name = filename.replace(/\.md$/i, '').replace(/-/g, ' ');
+  let name = '';  // Try heading first; fall back to filename if no h1 found
+  const filenameFallback = filename.replace(/\.md$/i, '').replace(/-/g, ' ');
   let summary = '';
   let skills = [];
   let usage = '';
@@ -90,7 +91,7 @@ function parseMarkdown(content, filename) {
       usage = parts.join('\n').trim();
     }
   }
-  return { name, summary, skills, usage };
+  return { name: name || filenameFallback, summary, skills, usage };
 }
 
 async function translate(fields) {
@@ -109,7 +110,7 @@ ${JSON.stringify(fields, null, 2)}`;
         max_tokens: 4096,
         messages: [{ role: 'user', content: prompt }],
       });
-      const raw = msg.content[0].text.trim().replace(/^```json\n?/, '').replace(/\n?```$/, '');
+      const raw = msg.content[0].text.trim().replace(/^```(?:json)?\n?/, '').replace(/\n?```$/, '');
       return JSON.parse(raw);
     } catch (e) {
       if (attempt === 2) {
@@ -143,6 +144,7 @@ async function main() {
     console.log(`\nProcessing: ${file.path}`);
     const rawContent = await withRetry(async () => {
       const res = await fetch(`https://raw.githubusercontent.com/${REPO}/HEAD/${file.path}`);
+      if (res.status === 429) throw new Error('RATE_LIMIT');
       if (!res.ok) throw new Error(`Raw fetch failed: ${res.status}`);
       return res.text();
     });
